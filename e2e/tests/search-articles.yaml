@@ -1,0 +1,25 @@
+key: search-articles-android
+name: Search for articles
+labels:
+- android
+- android-smoke
+- android-regression
+priority: high
+timeout: 8m
+instructions: |-
+  # Setup Instructions:
+
+  The app is freshly installed, so it opens on the first of three onboarding pages.
+
+  # Test:
+
+  - **Onboarding**: Tap "Next", then "Next", then "Get Started"
+  - **Home Screen**: Tap "Search" in the bottom bar
+  - **Search Screen**: Tap the "Search" field, type "football", then press the keyboard's search key
+  - **Search Results**: Verify a list of articles appears, and that the headlines are about football
+    or sport (for example clubs, matches, players or FIFA)
+  - **Article**: Tap the first article in the results
+  - **Details Screen**: Verify the details screen shows the same headline that was tapped, a description
+    below it, and a top bar with a back arrow and bookmark, share and browser icons
+
+  Expected: Searching returns matching articles and an article opens its details.

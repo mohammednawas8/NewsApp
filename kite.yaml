@@ -1,0 +1,40 @@
+# Kite end-to-end tests for NewsApp.
+#
+# Locally (Android emulator):
+#   ./gradlew :app:assembleDebug
+#   export GEMINI_API_KEY=... JEV_API_KEY=...
+#   kite run --label android-smoke
+#
+# In CI: .github/workflows/kite-e2e.yml (manual trigger) runs the same tests on several runners.
+# The app loads live headlines from newsapi.org, so article titles change from run to run:
+# tests check the kind of content, never a specific headline.
+
+platform: android
+device: Pixel_9               # local emulator to use; CI passes --serial instead
+
+app:
+  id: com.loc.newsapp
+  path: app/build/outputs/apk/debug/app-debug.apk
+  version: local
+  reinstall_each_test: true   # every test starts from a fresh install, on the onboarding screens
+
+tests_dir: e2e/tests
+output_dir: build/kite-results
+
+driver: agent-device
+
+models:
+  decision: jev               # a cheap LLM picks each action, Jev scores each step
+  llm:
+    model: gemini-3.5-flash-lite
+    planner_model: gemini-3.8-flash   # plans once per test, then cached next to the test
+
+limits:
+  max_actions_per_step: 8
+  max_steps_per_test: 40
+  max_llm_calls_per_test: 200
+
+retries: 1                    # a test that did not pass runs once more; it passes if any attempt passes
+
+recording:
+  video: true

@@ -1,0 +1,25 @@
+key: bookmark-article-android
+name: Bookmark an article
+labels:
+- android
+- android-regression
+priority: normal
+timeout: 8m
+instructions: |-
+  # Setup Instructions:
+
+  The app is freshly installed, so it opens on the first of three onboarding pages.
+  The details screen's top bar has, from left to right: a back arrow, then on the right
+  a bookmark icon, a share icon and a globe (open in browser) icon. The icons have no text labels.
+
+  # Test:
+
+  - **Onboarding**: Tap "Next", then "Next", then "Get Started"
+  - **Home Screen**: Note the headline of the first article, then tap it
+  - **Details Screen**: Tap the bookmark icon (the first of the three icons on the right of the top bar)
+  - **Details Screen**: Verify the app is still open on the details screen (it did not close or crash),
+    then tap the back arrow
+  - **Home Screen**: Tap "Bookmark" in the bottom bar
+  - **Bookmark Screen**: Verify the screen titled "Bookmark" lists the article whose headline you noted
+
+  Expected: The bookmarked article is saved and shown on the Bookmark screen.

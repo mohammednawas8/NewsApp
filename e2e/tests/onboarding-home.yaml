@@ -1,0 +1,25 @@
+key: onboarding-home-android
+name: Onboarding and home feed
+labels:
+- android
+- android-smoke
+- android-regression
+priority: high
+timeout: 6m
+instructions: |-
+  # Setup Instructions:
+
+  The app is freshly installed, so it opens on the first of three onboarding pages.
+  Each page shows an image, a title and a description, with a "Next" button
+  (pages 2 and 3 also have "Back"). The last page's button says "Get Started".
+
+  # Test:
+
+  - **Onboarding page 1**: Check that a "Next" button is shown, then tap "Next"
+  - **Onboarding page 2**: Check that "Back" and "Next" buttons are shown, then tap "Next"
+  - **Onboarding page 3**: Check that the button now says "Get Started", then tap "Get Started"
+  - **Home Screen**: Verify the home screen shows a "Search" bar at the top, a list of news articles
+    (each with a headline, a source name such as "BBC News" and a date), and a bottom bar with
+    "Home", "Search" and "Bookmark", with "Home" selected
+
+  Expected: Onboarding finishes and the home feed loads real news articles.

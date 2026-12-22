@@ -1,0 +1,73 @@
+name: Kite E2E
+
+# AI-driven end-to-end tests (e2e/tests) with Kite, on several emulators at once.
+# The tests run through Kite's reusable workflow; this file only builds the APK and says which tests to run.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   GEMINI_API_KEY   the LLM that plans tests and picks actions (a paid key: several emulators share it)
+#   JEV_API_KEY      Jev, which scores every step
+#   KITE_REPO_TOKEN  only if the Kite repository is private: a token that can read its releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to run'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - regression
+      runners:
+        description: 'Runners (one emulator each)'
+        required: true
+        default: '3'
+
+concurrency:
+  group: kite-e2e-${{ inputs.suite }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: bash ./gradlew :app:assembleDebug   # gradlew is not executable in git
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kite-app-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+
+  e2e:
+    name: E2E
+    needs: build
+    permissions:
+      contents: write   # the shared test queue creates git refs under refs/kite/, deleted at the end
+    uses: KITE_OWNER/kite/.github/workflows/e2e-android.yml@v0.1.0
+    with:
+      kite-repository: KITE_OWNER/kite
+      kite-version: v0.1.0
+      apk-artifact: kite-app-apk
+      apk-dir: app/build/outputs/apk/debug
+      label: android-${{ inputs.suite }}
+      results-dir: build/kite-results
+      runners: ${{ fromJSON(inputs.runners) }}
+    secrets: inherit
